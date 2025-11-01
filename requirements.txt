@@ -1,0 +1,12 @@
+# Uncomment to enable Azure Monitor OpenTelemetry
+# Ref: aka.ms/functions-azure-monitor-python
+# azure-monitor-opentelemetry
+
+azure-functions
+starlette==0.47.2
+fastapi==0.116.1
+urllib3==2.5.0
+pydantic==1.10.21
+uvicorn==0.22.0
+motor==3.5.1
+pymongo==4.8.0
