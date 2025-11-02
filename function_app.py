@@ -167,7 +167,7 @@ def gen_code(length: int = 8) -> str:
 # 기존 경로를 최대한 유지하면서 FastAPI 방식으로 응답
 @fast_app.post("/api/v1/promotion")
 async def create_promotion_codes(request: CreatePromotionCodeRequest):
-    duplicate_check = await db.promotion_code_infos.find_one({"name": request.name}, projection={"_id": 1})
+    duplicate_check = await db.promotion_infos.find_one({"name": request.name}, projection={"_id": 1})
 
     if duplicate_check is not None:
         raise HTTPException(status_code=400, detail="Promotion with the same name already exists.")
@@ -175,7 +175,7 @@ async def create_promotion_codes(request: CreatePromotionCodeRequest):
     request.start_at = date_to_bson_datetime(request.start_at)
     request.end_at = date_to_bson_datetime(request.end_at)
     
-    result = await db.promotion_code_infos.insert_one(request.dict())
+    result = await db.promotion_infos.insert_one(request.dict())
     info_id = result.inserted_id
 
     await db.promotion_codes.create_index("code", unique=True)
@@ -244,12 +244,12 @@ async def get_promotion_info(name: Optional[str] = Query(None)):
     if name:
         search_options["name"] = name
 
-    return serialize_doc(await db.promotion_code_infos.find_one(search_options))
+    return serialize_doc(await db.promotion_infos.find_one(search_options))
 
 
 @fast_app.get("/api/v1/promotion/codes")
 async def get_promotion_codes(id: str = Query(...)):
-    promotion_info = await db.promotion_code_infos.find_one({"_id": ObjectId(id)})
+    promotion_info = await db.promotion_infos.find_one({"_id": ObjectId(id)})
 
     if not promotion_info:
         raise HTTPException(status_code=404, detail="Promotion info not found.")
